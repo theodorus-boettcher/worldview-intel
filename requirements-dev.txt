@@ -1,0 +1,14 @@
+-r requirements-local.txt
+
+# ── Testing ────────────────────────────────────────────────────────────────────
+pytest==8.3.3
+pytest-asyncio==0.23.8
+pytest-mock==3.14.0
+httpx[test]
+respx==0.21.1
+freezegun==1.5.1
+coverage==7.6.1
+
+# ── Linting + Type Checking ────────────────────────────────────────────────────
+ruff==0.6.9
+mypy==1.11.2

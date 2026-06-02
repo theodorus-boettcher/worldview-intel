@@ -1,0 +1,70 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# WorldView Intel — Local Docker Compose
+#
+# Prerequisites:
+#   1. Install Ollama on your HOST machine:  https://ollama.com/download
+#   2. Pull the abliterated model:
+#      ollama pull hf.co/bartowski/Qwen3-4B-abliterated-GGUF:Q8_0
+#      ollama pull nomic-embed-text
+#   3. Set ACLED_API_KEY in your env (optional):
+#      export ACLED_API_KEY=your_key_here
+#   4. docker compose up -d
+#   5. API available at http://localhost:8000
+#      ChromaDB at http://localhost:8001
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  chromadb:
+    image: chromadb/chroma:latest
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/app/config:ro
+      - app_data:/app/data
+    environment:
+      WORLDVIEW_DEPLOYMENT_MODE: "local"
+      WORLDVIEW_CHROMA_HOST: "chromadb"
+      WORLDVIEW_CHROMA_PORT: "8000"
+      # Ollama runs on HOST — accessible via host.docker.internal
+      WORLDVIEW_OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      ACLED_API_KEY: "${ACLED_API_KEY:-}"
+      ACLED_EMAIL: "${ACLED_EMAIL:-}"
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    # Allow container to reach Ollama on host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  chroma_data:
+    driver: local
+  app_data:
+    driver: local

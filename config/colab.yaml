@@ -1,0 +1,38 @@
+deployment_mode: colab
+
+colab:
+  # Full-precision Qwen3-32B abliterated — fits in A100 80GB at FP16 (~64GB)
+  # Alternative: "bartowski/Llama-3.1-70B-abliterated-GGUF" for max capability
+  llm_model_id: "bartowski/Qwen3-32B-abliterated-GGUF"
+  embed_model_id: "intfloat/e5-large-v2"   # 1024d, high accuracy
+  load_in_4bit: false   # A100 80GB handles FP16 fine for 32B models
+  # ngrok_token: set via NGROK_TOKEN env var — never put in YAML
+
+chroma:
+  host: "localhost"
+  port: 8000
+  collection_name: "worldview_intel"
+
+ingestion:
+  interval_minutes: 15
+  # More aggressive ingestion on Colab — larger model needs more context
+  max_articles_per_run: 1000
+  full_text_semaphore_limit: 20
+  dedupe_ttl_days: 30
+  gdelt_themes:
+    - "CRISISLEX_CRISISLEXREC"
+    - "MILITARY"
+    - "UKMH_DEFENSE_INDUSTRIES"
+    - "PROTEST"
+    - "TERROR"
+    - "GENERAL_GOVERNMENT"
+    - "DIPLOMACY"
+  rss_feeds:
+    reuters: "https://feeds.reuters.com/reuters/worldNews"
+    ap: "https://rsshub.app/apnews/topics/world-news"
+    aljazeera: "https://www.aljazeera.com/xml/rss/all.xml"
+    tass: "https://tass.com/rss/v2.xml"
+    bbc: "http://feeds.bbci.co.uk/news/world/rss.xml"
+
+data_dir: "/content/worldview_data"
+log_level: "INFO"

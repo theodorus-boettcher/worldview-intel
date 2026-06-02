@@ -1,0 +1,35 @@
+deployment_mode: local
+
+ollama:
+  base_url: "http://localhost:11434"
+  # Abliterated Qwen3-4B — pull with: ollama pull hf.co/bartowski/Qwen3-4B-abliterated-GGUF:Q8_0
+  llm_model: "hf.co/bartowski/Qwen3-4B-abliterated-GGUF:Q8_0"
+  embed_model: "nomic-embed-text"
+  timeout_seconds: 120
+
+chroma:
+  # In Docker Compose, ChromaDB is the service name "chromadb"
+  host: "chromadb"
+  port: 8000
+  collection_name: "worldview_intel"
+
+ingestion:
+  interval_minutes: 15
+  max_articles_per_run: 500
+  full_text_semaphore_limit: 10
+  dedupe_ttl_days: 30
+  gdelt_themes:
+    - "CRISISLEX_CRISISLEXREC"
+    - "MILITARY"
+    - "UKMH_DEFENSE_INDUSTRIES"
+    - "PROTEST"
+    - "TERROR"
+  rss_feeds:
+    reuters: "https://feeds.reuters.com/reuters/worldNews"
+    ap: "https://rsshub.app/apnews/topics/world-news"
+    aljazeera: "https://www.aljazeera.com/xml/rss/all.xml"
+    tass: "https://tass.com/rss/v2.xml"
+    bbc: "http://feeds.bbci.co.uk/news/world/rss.xml"
+
+data_dir: "/app/data"
+log_level: "INFO"
